@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaPp Account</title>
+<style>
+:root{--bg:#f3f6f8;--ink:#14283a;--line:#c5d2dc;--blue:#1d5fa7;--red:#b3362d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10202e;--ink:#e7eef4;--line:#34495a;--blue:#79b4f0;--red:#ff958c;color-scheme:dark}}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:34rem;margin:auto;padding:1rem}
+input,select,button{font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:4px}
+form{display:grid;gap:.5rem}
+button{cursor:pointer}
+h2{border-block:3px double var(--line);padding:.6rem 0}
+li{display:flex;gap:.5rem;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:.4rem 0}
+li span:first-child{flex:1}
+ul{padding:0}
+.in{color:var(--blue)}.out{color:var(--red)}
+</style>
+</head>
+<body>
+<h1>TaPp Account</h1>
+<form id="f">
+  <input id="d" placeholder="Description" aria-label="Description" required>
+  <input id="a" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required>
+  <select id="t" aria-label="Type"><option value="1">Income</option><option value="-1">Expense</option></select>
+  <button>Add entry</button>
+</form>
+<h2>Balance: <span id="b">0.00</span></h2>
+<ul id="l"></ul>
+<script>
+const $ = id => document.getElementById(id);
+let items = [];
+try { items = JSON.parse(localStorage.getItem('tapp')) || []; } catch (e) {}
+
+function draw() {
+  $('l').textContent = '';
+  let total = 0;
+  items.forEach((x, i) => {
+    total += x.v;
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    const amt = document.createElement('span');
+    const del = document.createElement('button');
+    name.textContent = x.d;
+    amt.textContent = x.v.toFixed(2);
+    amt.className = x.v > 0 ? 'in' : 'out';
+    del.textContent = 'Delete';
+    del.onclick = () => { items.splice(i, 1); save(); };
+    li.append(name, amt, del);
+    $('l').append(li);
+  });
+  $('b').textContent = total.toFixed(2);
+}
+
+function save() {
+  try { localStorage.setItem('tapp', JSON.stringify(items)); } catch (e) {}
+  draw();
+}
+
+$('f').onsubmit = e => {
+  e.preventDefault();
+  items.push({ d: $('d').value, v: Number($('a').value) * Number($('t').value) });
+  e.target.reset();
+  save();
+};
+draw();
+</script>
+</body>
+</html>
